@@ -1,133 +1,548 @@
 <!doctype html>
-<html lang="en" class="h-full">
+<html lang="en" class="h-full scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Handwritten Digit Recognition</title>
+    <meta name="theme-color" content="#f4f1e8" />
+    <title>Digit Lab — Handwritten Digit Recognition</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-      .grid-bg {
-        background-image:
-          linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-        background-size: 32px 32px;
-      }
-    </style>
   </head>
-  <body class="grid-bg min-h-full bg-slate-950 text-slate-100 antialiased">
-    <main class="mx-auto flex min-h-screen w-full max-w-5xl items-center px-4 py-10 sm:px-6">
-      <section class="w-full rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-2xl shadow-black/40 backdrop-blur sm:p-10">
-        <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-              Computer Vision · CNN
-            </p>
-            <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Handwritten Digit Recognition
-            </h1>
-            <p class="mt-2 max-w-xl text-sm leading-6 text-slate-400">
-              Upload a single handwritten digit from 0 to 9. The image is cleaned,
-              centered, and classified by a convolutional neural network trained on
-              MNIST.
-            </p>
-          </div>
-          <div class="w-fit rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
-            99.1% test accuracy
-          </div>
-        </header>
+  <body class="min-h-full bg-[#f4f1e8] text-stone-900 antialiased">
+    <header class="border-b border-stone-300/80">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+        <a href="#" class="flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-stone-900 font-serif text-lg leading-none text-stone-50">
+            0
+          </span>
+          <span class="text-xs font-semibold uppercase tracking-[0.22em] text-stone-800">Digit Lab</span>
+        </a>
 
-        <div class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <div class="flex flex-col gap-4">
-            <label
-              id="dropzone"
-              for="file-input"
-              class="group relative flex min-h-[280px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/50 p-6 text-center transition hover:border-cyan-400/60 hover:bg-slate-900"
+        <nav class="hidden items-center gap-7 text-sm text-stone-500 sm:flex">
+          <a href="#recognize" class="transition hover:text-stone-950">Recognize</a>
+          <a href="#architecture" class="transition hover:text-stone-950">Architecture</a>
+          <a href="#training" class="transition hover:text-stone-950">Training</a>
+        </nav>
+
+        <a
+          href="#recognize"
+          class="rounded-full border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 transition hover:border-stone-500 hover:text-stone-950"
+        >
+          Open app
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pb-24 lg:pt-20">
+        <div>
+          <p class="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-800">
+            Computer Vision · MNIST
+          </p>
+          <h1 class="max-w-2xl font-serif text-5xl leading-[1.02] tracking-tight text-stone-950 sm:text-6xl">
+            A handwritten digit classifier, end to end.
+          </h1>
+          <p class="mt-6 max-w-xl text-base leading-7 text-stone-600">
+            A compact convolutional neural network reads a single digit, extracts visual
+            features, and returns one of ten classes. This page also documents the exact
+            preprocessing, layer shapes, and training setup behind the prediction.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="#recognize"
+              class="inline-flex h-11 items-center justify-center rounded-xl bg-stone-900 px-5 text-sm font-semibold text-stone-50 transition hover:bg-stone-700"
             >
-              <input
-                id="file-input"
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/bmp"
-                class="sr-only"
-              />
-              <div id="empty-state" class="flex flex-col items-center">
-                <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-700 bg-slate-900 text-slate-400 transition group-hover:border-cyan-400/40 group-hover:text-cyan-300">
-                  <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 7.5L12 3m0 0L7.5 7.5M12 3v13.5" />
-                  </svg>
+              Try the recognizer
+            </a>
+            <a
+              href="#architecture"
+              class="inline-flex h-11 items-center justify-center rounded-xl border border-stone-300 px-5 text-sm font-semibold text-stone-700 transition hover:border-stone-500 hover:text-stone-950"
+            >
+              View architecture
+            </a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-stone-300 bg-[#fffdf8] p-6 shadow-[0_18px_50px_-30px_rgba(41,37,36,0.45)]">
+          <div class="flex items-start justify-between border-b border-stone-200 pb-4">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500">
+                Model card
+              </p>
+              <p class="mt-1 font-serif text-2xl text-stone-950">digit_cnn</p>
+            </div>
+            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
+              99.12% test accuracy
+            </span>
+          </div>
+
+          <dl class="mt-5 grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <dt class="text-stone-500">Parameters</dt>
+              <dd class="mt-1 font-mono text-stone-900">225,034</dd>
+            </div>
+            <div>
+              <dt class="text-stone-500">Input</dt>
+              <dd class="mt-1 font-mono text-stone-900">28 × 28 × 1</dd>
+            </div>
+            <div>
+              <dt class="text-stone-500">Output</dt>
+              <dd class="mt-1 font-mono text-stone-900">10 classes</dd>
+            </div>
+            <div>
+              <dt class="text-stone-500">Model size</dt>
+              <dd class="mt-1 font-mono text-stone-900">879 KB</dd>
+            </div>
+          </dl>
+
+          <div class="mt-6 space-y-2 text-xs text-stone-600">
+            <div class="flex items-center justify-between rounded-lg bg-stone-100 px-3 py-2">
+              <span>Conv 3×3 · 32</span>
+              <span class="font-mono">26×26×32</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-stone-100 px-3 py-2">
+              <span>MaxPool 2×2</span>
+              <span class="font-mono">13×13×32</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-stone-100 px-3 py-2">
+              <span>Conv 3×3 · 64</span>
+              <span class="font-mono">11×11×64</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-stone-100 px-3 py-2">
+              <span>Dense 128 + Dropout</span>
+              <span class="font-mono">128</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-stone-100 px-3 py-2">
+              <span>Softmax</span>
+              <span class="font-mono">10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="recognize" class="scroll-mt-6 border-t border-stone-300/80">
+        <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+          <div class="mb-8 max-w-2xl">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-800">
+              01 · Recognize
+            </p>
+            <h2 class="mt-3 font-serif text-3xl tracking-tight text-stone-950 sm:text-4xl">
+              Upload a single digit.
+            </h2>
+            <p class="mt-3 text-sm leading-6 text-stone-600">
+              Use a clear image with one digit. The server normalizes the image, isolates
+              the ink, and returns the predicted class with its confidence.
+            </p>
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+            <div class="rounded-2xl border border-stone-300 bg-[#fffdf8] p-5 shadow-sm">
+              <label
+                id="dropzone"
+                for="file-input"
+                class="group relative flex min-h-[300px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-stone-300 bg-stone-50/60 p-6 text-center transition hover:border-emerald-700 hover:bg-emerald-50/40"
+              >
+                <input
+                  id="file-input"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/bmp"
+                  class="sr-only"
+                />
+
+                <div id="empty-state" class="flex flex-col items-center">
+                  <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-500 transition group-hover:border-emerald-300 group-hover:text-emerald-800">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 7.5L12 3m0 0L7.5 7.5M12 3v13.5" />
+                    </svg>
+                  </div>
+                  <p class="text-sm font-medium text-stone-800">Drop an image here or browse</p>
+                  <p class="mt-1 text-xs text-stone-500">PNG, JPG, WEBP or BMP · one digit</p>
                 </div>
-                <p class="text-sm font-medium text-slate-200">
-                  Drop an image here or click to browse
-                </p>
-                <p class="mt-1 text-xs text-slate-500">PNG, JPG, WEBP or BMP · one digit</p>
+
+                <img
+                  id="preview"
+                  alt="Selected digit preview"
+                  class="hidden max-h-[240px] w-auto rounded-lg object-contain"
+                />
+
+                <button
+                  id="clear-button"
+                  type="button"
+                  class="absolute right-3 top-3 hidden rounded-full border border-stone-300 bg-white/95 px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:border-stone-500 hover:text-stone-950"
+                >
+                  Clear
+                </button>
+              </label>
+
+              <div class="mt-3 flex items-center justify-between gap-3 text-xs text-stone-500">
+                <span id="file-name" class="truncate">No file selected</span>
+                <span class="shrink-0">One digit per image</span>
               </div>
-              <img
-                id="preview"
-                alt="Selected digit preview"
-                class="hidden max-h-[240px] w-auto rounded-xl object-contain"
-              />
+
               <button
-                id="clear-button"
+                id="predict-button"
                 type="button"
-                class="absolute right-3 top-3 hidden rounded-full border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+                disabled
+                class="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 text-sm font-semibold text-stone-50 transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-400"
               >
-                Clear
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Predict digit
               </button>
-            </label>
-
-            <div class="flex items-center justify-between gap-3 text-xs text-slate-500">
-              <span id="file-name" class="truncate">No file selected</span>
-              <span class="shrink-0">Single digit only</span>
             </div>
 
-            <button
-              id="predict-button"
-              type="button"
-              disabled
-              class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-cyan-500 px-5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
-            >
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              Predict digit
-            </button>
+            <aside class="flex flex-col rounded-2xl border border-stone-300 bg-[#fffdf8] p-6 shadow-sm">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500">
+                  Prediction
+                </p>
+                <span class="text-[11px] text-stone-400">CNN output</span>
+              </div>
+
+              <div class="flex flex-1 flex-col items-center justify-center py-7">
+                <div
+                  id="result"
+                  class="flex h-36 w-36 items-center justify-center rounded-2xl border border-stone-200 bg-stone-50 font-serif text-7xl font-semibold text-stone-300"
+                >
+                  ?
+                </div>
+                <p id="result-label" class="mt-4 text-sm text-stone-500">Awaiting an image</p>
+
+                <div class="mt-7 w-full">
+                  <div class="mb-2 flex items-center justify-between text-xs text-stone-500">
+                    <span>Confidence</span>
+                    <span id="confidence-value" class="font-mono">—</span>
+                  </div>
+                  <div class="h-2 overflow-hidden rounded-full bg-stone-200">
+                    <div
+                      id="confidence-bar"
+                      class="h-full w-0 rounded-full bg-emerald-700 transition-all duration-500"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <p id="error" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700"></p>
+              <p class="mt-4 text-center text-[11px] leading-5 text-stone-400">
+                Alpha flattening · autocontrast · Otsu threshold · centered crop
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture" class="scroll-mt-6 border-t border-stone-300/80 bg-[#fbf9f3]">
+        <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+          <div class="mb-10 max-w-2xl">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-800">
+              02 · Architecture
+            </p>
+            <h2 class="mt-3 font-serif text-3xl tracking-tight text-stone-950 sm:text-4xl">
+              Every layer, in order.
+            </h2>
+            <p class="mt-3 text-sm leading-6 text-stone-600">
+              The model is a small VGG-style CNN. The first block learns local stroke
+              patterns, the second combines them into larger digit structures, and the
+              dense head turns the flattened feature map into ten class scores.
+            </p>
           </div>
 
-          <aside class="flex flex-col rounded-2xl border border-slate-800 bg-slate-950/60 p-6">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-              Prediction
-            </p>
-
-            <div class="flex flex-1 flex-col items-center justify-center py-6">
-              <div
-                id="result"
-                class="flex h-32 w-32 items-center justify-center rounded-3xl border border-slate-800 bg-slate-900 text-6xl font-semibold text-slate-600"
-              >
-                ?
-              </div>
-              <p id="result-label" class="mt-4 text-sm text-slate-500">Awaiting an image</p>
-
-              <div class="mt-6 w-full">
-                <div class="mb-2 flex items-center justify-between text-xs text-slate-500">
-                  <span>Confidence</span>
-                  <span id="confidence-value">—</span>
+          <div class="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+            <div class="rounded-2xl border border-stone-300 bg-white p-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500">
+                Forward pass
+              </p>
+              <div class="mt-5 space-y-2">
+                <div class="flex items-center justify-between rounded-lg border border-stone-200 bg-stone-50 px-4 py-3">
+                  <div>
+                    <p class="text-sm font-medium text-stone-900">Input</p>
+                    <p class="text-xs text-stone-500">Grayscale image</p>
+                  </div>
+                  <span class="font-mono text-xs text-stone-600">28×28×1</span>
                 </div>
-                <div class="h-2 overflow-hidden rounded-full bg-slate-800">
-                  <div
-                    id="confidence-bar"
-                    class="h-full w-0 rounded-full bg-cyan-400 transition-all duration-500"
-                  ></div>
+                <p class="text-center text-xs text-stone-400">↓</p>
+                <div class="flex items-center justify-between rounded-lg border border-stone-200 px-4 py-3">
+                  <div>
+                    <p class="text-sm font-medium text-stone-900">Conv block 1</p>
+                    <p class="text-xs text-stone-500">Conv 3×3 · 32 · ReLU · Pool 2×2</p>
+                  </div>
+                  <span class="font-mono text-xs text-stone-600">13×13×32</span>
+                </div>
+                <p class="text-center text-xs text-stone-400">↓</p>
+                <div class="flex items-center justify-between rounded-lg border border-stone-200 px-4 py-3">
+                  <div>
+                    <p class="text-sm font-medium text-stone-900">Conv block 2</p>
+                    <p class="text-xs text-stone-500">Conv 3×3 · 64 · ReLU · Pool 2×2</p>
+                  </div>
+                  <span class="font-mono text-xs text-stone-600">5×5×64</span>
+                </div>
+                <p class="text-center text-xs text-stone-400">↓</p>
+                <div class="flex items-center justify-between rounded-lg border border-stone-200 px-4 py-3">
+                  <div>
+                    <p class="text-sm font-medium text-stone-900">Classifier</p>
+                    <p class="text-xs text-stone-500">Flatten · Dense 128 · Dropout 0.5</p>
+                  </div>
+                  <span class="font-mono text-xs text-stone-600">128</span>
+                </div>
+                <p class="text-center text-xs text-stone-400">↓</p>
+                <div class="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3">
+                  <div>
+                    <p class="text-sm font-medium text-emerald-900">Output</p>
+                    <p class="text-xs text-emerald-700">Softmax over digits 0–9</p>
+                  </div>
+                  <span class="font-mono text-xs text-emerald-800">10</span>
                 </div>
               </div>
             </div>
 
-            <p id="error" class="hidden rounded-xl border border-rose-400/20 bg-rose-400/10 px-3 py-2 text-xs leading-5 text-rose-300"></p>
-            <p class="mt-4 text-center text-[11px] leading-5 text-slate-600">
-              Preprocessing: alpha flattening, autocontrast, Otsu threshold, centered crop.
+            <div class="overflow-hidden rounded-2xl border border-stone-300 bg-white">
+              <div class="border-b border-stone-200 px-5 py-4">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500">
+                  Layer specification
+                </p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full min-w-[640px] text-left text-sm">
+                  <thead class="bg-stone-100 text-xs uppercase tracking-[0.12em] text-stone-500">
+                    <tr>
+                      <th class="px-4 py-3 font-medium">Layer</th>
+                      <th class="px-4 py-3 font-medium">Operation</th>
+                      <th class="px-4 py-3 font-medium">Output shape</th>
+                      <th class="px-4 py-3 text-right font-medium">Params</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-200">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-stone-900">Input</td>
+                      <td class="px-4 py-3 text-stone-600">Grayscale image</td>
+                      <td class="px-4 py-3 font-mono text-xs text-stone-600">28×28×1</td>
+                      <td class="px-4 py-3 text-right font-mono text-xs text-stone-500">0</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-stone-900">Conv2D</td>
+                      <td class="px-4 py-3 text-stone-600">3×3 kernel · 32 filters · ReLU</td>
+                      <td class="px-4 py-3 font-mono text-xs text-stone-600">26×26×32</td>
+                      <td class="px-4 py-3 text-right font-mono text-xs text-stone-500">320</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-stone-900">MaxPooling2D</td>
+                      <td class="px-4 py-3 text-stone-600">2×2 pool</td>
+                      <td class="px-4 py-3 font-mono text-xs text-stone-600">13×13×32</td>
+                      <td class="px-4 py-3 text-right font-mono text-xs text-stone-500">0</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-stone-900">Conv2D</td>
+                      <td class="px-4 py-3 text-stone-600">3×3 kernel · 64 filters · ReLU</td>
+                      <td class="px-4 py-3 font-mono text-xs text-stone-600">11×11×64</td>
+                      <td class="px-4 py-3 text-right font-mono text-xs text-stone-500">18,496</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-stone-900">MaxPooling2D</td>
+                      <td class="px-4 py-3 text-stone-600">2×2 pool</td>
+                      <td class="px-4 py-3 font-mono text-xs text-stone-600">5×5×64</td>
+                      <td class="px-4 py-3 text-right font-mono text-xs text-stone-500">0</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-stone-900">Flatten</td>
+                      <td class="px-4 py-3 text-stone-600">5×5×64 → vector</td>
+                      <td class="px-4 py-3 font-mono text-xs text-stone-600">1,600</td>
+                      <td class="px-4 py-3 text-right font-mono text-xs text-stone-500">0</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-stone-900">Dense</td>
+                      <td class="px-4 py-3 text-stone-600">128 units · ReLU</td>
+                      <td class="px-4 py-3 font-mono text-xs text-stone-600">128</td>
+                      <td class="px-4 py-3 text-right font-mono text-xs text-stone-500">204,928</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-stone-900">Dropout</td>
+                      <td class="px-4 py-3 text-stone-600">Rate 0.5</td>
+                      <td class="px-4 py-3 font-mono text-xs text-stone-600">128</td>
+                      <td class="px-4 py-3 text-right font-mono text-xs text-stone-500">0</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-stone-900">Dense</td>
+                      <td class="px-4 py-3 text-stone-600">10 units · Softmax</td>
+                      <td class="px-4 py-3 font-mono text-xs text-stone-600">10</td>
+                      <td class="px-4 py-3 text-right font-mono text-xs text-stone-500">1,290</td>
+                    </tr>
+                  </tbody>
+                  <tfoot class="bg-stone-50">
+                    <tr>
+                      <td colspan="3" class="px-4 py-3 text-xs font-semibold text-stone-700">
+                        Total parameters
+                      </td>
+                      <td class="px-4 py-3 text-right font-mono text-xs font-semibold text-stone-900">
+                        225,034
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 grid gap-4 sm:grid-cols-3">
+            <div class="rounded-xl border border-stone-300 bg-white p-5">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">
+                Convolution
+              </p>
+              <p class="mt-2 text-sm leading-6 text-stone-600">
+                Small learnable filters slide across the image and share weights, so the
+                network can detect edges and curves without depending on their position.
+              </p>
+            </div>
+            <div class="rounded-xl border border-stone-300 bg-white p-5">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">
+                Pooling
+              </p>
+              <p class="mt-2 text-sm leading-6 text-stone-600">
+                Max-pooling halves the spatial resolution. This reduces computation and
+                keeps the strongest response from each local neighborhood.
+              </p>
+            </div>
+            <div class="rounded-xl border border-stone-300 bg-white p-5">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">
+                Regularization
+              </p>
+              <p class="mt-2 text-sm leading-6 text-stone-600">
+                Dropout randomly disables half of the dense features during training. It
+                limits overfitting and improves generalization to unseen digits.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-8 rounded-2xl border border-stone-300 bg-white p-6">
+            <div class="max-w-2xl">
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500">
+                Before the CNN
+              </p>
+              <h3 class="mt-2 font-serif text-2xl text-stone-950">Image preprocessing</h3>
+              <p class="mt-2 text-sm leading-6 text-stone-600">
+                MNIST digits are centered and normalized. Uploaded images are converted
+                into the same format before inference.
+              </p>
+            </div>
+            <ol class="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+              <li class="rounded-xl bg-stone-50 p-4">
+                <span class="font-mono text-xs text-emerald-800">01</span>
+                <p class="mt-2 font-medium text-stone-900">Flatten alpha</p>
+                <p class="mt-1 text-xs leading-5 text-stone-600">Composite transparency over white or black, then convert to grayscale.</p>
+              </li>
+              <li class="rounded-xl bg-stone-50 p-4">
+                <span class="font-mono text-xs text-emerald-800">02</span>
+                <p class="mt-2 font-medium text-stone-900">Normalize contrast</p>
+                <p class="mt-1 text-xs leading-5 text-stone-600">Auto-contrast reduces lighting differences and compression artifacts.</p>
+              </li>
+              <li class="rounded-xl bg-stone-50 p-4">
+                <span class="font-mono text-xs text-emerald-800">03</span>
+                <p class="mt-2 font-medium text-stone-900">Isolate the digit</p>
+                <p class="mt-1 text-xs leading-5 text-stone-600">Otsu threshold and border polarity find the ink, then crop its bounding box.</p>
+              </li>
+              <li class="rounded-xl bg-stone-50 p-4">
+                <span class="font-mono text-xs text-emerald-800">04</span>
+                <p class="mt-2 font-medium text-stone-900">Center and scale</p>
+                <p class="mt-1 text-xs leading-5 text-stone-600">Resize to 20×20, center on a 28×28 canvas, and normalize to [0, 1].</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="training" class="scroll-mt-6 border-t border-stone-300/80">
+        <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+          <div class="mb-10 max-w-2xl">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-800">
+              03 · Training
             </p>
-          </aside>
+            <h2 class="mt-3 font-serif text-3xl tracking-tight text-stone-950 sm:text-4xl">
+              How the network was trained.
+            </h2>
+            <p class="mt-3 text-sm leading-6 text-stone-600">
+              The model was optimized on the MNIST training split and checked against a
+              held-out validation split after every epoch. The test set was only used for
+              the final evaluation.
+            </p>
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+            <div class="rounded-2xl border border-stone-300 bg-[#fffdf8] p-6">
+              <h3 class="font-serif text-xl text-stone-950">Configuration</h3>
+              <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 text-sm">
+                <div>
+                  <dt class="text-stone-500">Dataset</dt>
+                  <dd class="mt-1 font-medium text-stone-900">MNIST</dd>
+                </div>
+                <div>
+                  <dt class="text-stone-500">Training images</dt>
+                  <dd class="mt-1 font-mono text-stone-900">60,000</dd>
+                </div>
+                <div>
+                  <dt class="text-stone-500">Optimizer</dt>
+                  <dd class="mt-1 font-medium text-stone-900">Adam</dd>
+                </div>
+                <div>
+                  <dt class="text-stone-500">Loss</dt>
+                  <dd class="mt-1 font-medium text-stone-900">Sparse categorical cross-entropy</dd>
+                </div>
+                <div>
+                  <dt class="text-stone-500">Batch size</dt>
+                  <dd class="mt-1 font-mono text-stone-900">128</dd>
+                </div>
+                <div>
+                  <dt class="text-stone-500">Max epochs</dt>
+                  <dd class="mt-1 font-mono text-stone-900">15</dd>
+                </div>
+                <div>
+                  <dt class="text-stone-500">Validation split</dt>
+                  <dd class="mt-1 font-mono text-stone-900">10%</dd>
+                </div>
+                <div>
+                  <dt class="text-stone-500">Early stopping</dt>
+                  <dd class="mt-1 font-medium text-stone-900">Patience 3</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="rounded-2xl border border-stone-300 bg-[#fffdf8] p-6">
+              <h3 class="font-serif text-xl text-stone-950">Evaluation</h3>
+              <div class="mt-5 grid grid-cols-3 gap-4 border-b border-stone-200 pb-5">
+                <div>
+                  <p class="font-serif text-3xl text-stone-950">99.12%</p>
+                  <p class="mt-1 text-xs text-stone-500">Test accuracy</p>
+                </div>
+                <div>
+                  <p class="font-serif text-3xl text-stone-950">0.9911</p>
+                  <p class="mt-1 text-xs text-stone-500">Macro F1</p>
+                </div>
+                <div>
+                  <p class="font-serif text-3xl text-stone-950">10k</p>
+                  <p class="mt-1 text-xs text-stone-500">Test images</p>
+                </div>
+              </div>
+              <div class="mt-5 space-y-3 text-sm text-stone-600">
+                <p>
+                  The final model predicts each class from 0 to 9 with balanced precision
+                  and recall. The reserved test split was not used for checkpoint
+                  selection.
+                </p>
+                <p>
+                  The saved model is a single Keras artifact at
+                  <span class="font-mono text-xs text-stone-800">artifacts/digit_cnn.keras</span>.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
+
+    <footer class="border-t border-stone-300/80">
+      <div class="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p>Computer Vision PBL · Rohit Prajapati &amp; Sharad Rathore</p>
+        <p>TensorFlow · FastAPI · Tailwind CSS</p>
+      </div>
+    </footer>
 
     <script>
       const input = document.getElementById("file-input");
@@ -155,7 +570,7 @@
       function resetResult() {
         result.textContent = "?";
         result.className =
-          "flex h-32 w-32 items-center justify-center rounded-3xl border border-slate-800 bg-slate-900 text-6xl font-semibold text-slate-600";
+          "flex h-36 w-36 items-center justify-center rounded-2xl border border-stone-200 bg-stone-50 font-serif text-7xl font-semibold text-stone-300";
         resultLabel.textContent = "Awaiting an image";
         confidenceBar.style.width = "0%";
         confidenceValue.textContent = "—";
@@ -212,14 +627,14 @@
       ["dragenter", "dragover"].forEach((eventName) => {
         dropzone.addEventListener(eventName, (event) => {
           event.preventDefault();
-          dropzone.classList.add("border-cyan-400/60", "bg-slate-900");
+          dropzone.classList.add("border-emerald-700", "bg-emerald-50/40");
         });
       });
 
       ["dragleave", "drop"].forEach((eventName) => {
         dropzone.addEventListener(eventName, (event) => {
           event.preventDefault();
-          dropzone.classList.remove("border-cyan-400/60", "bg-slate-900");
+          dropzone.classList.remove("border-emerald-700", "bg-emerald-50/40");
         });
       });
 
@@ -239,7 +654,7 @@
         confidenceValue.textContent = "—";
         predictButton.disabled = true;
         predictButton.innerHTML =
-          '<span class="h-4 w-4 animate-spin rounded-full border-2 border-slate-950/30 border-t-slate-950"></span> Predicting…';
+          '<span class="h-4 w-4 animate-spin rounded-full border-2 border-stone-50/30 border-t-stone-50"></span> Predicting…';
 
         const formData = new FormData();
         formData.append("file", selectedFile);
@@ -267,7 +682,7 @@
 
           result.textContent = digit;
           result.className =
-            "flex h-32 w-32 items-center justify-center rounded-3xl border border-cyan-400/30 bg-cyan-400/10 text-6xl font-semibold text-cyan-300 shadow-lg shadow-cyan-500/10";
+            "flex h-36 w-36 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 font-serif text-7xl font-semibold text-emerald-800";
           resultLabel.textContent = `Predicted digit ${digit}`;
           confidenceValue.textContent = `${percentage.toFixed(1)}%`;
           confidenceBar.style.width = `${percentage}%`;
