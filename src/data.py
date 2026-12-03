@@ -23,7 +23,7 @@ def load_mnist() -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.nd
     )
 
 
-def _flatten_alpha(image: Image.Image) -> Image.Image:
+def flatten_alpha(image: Image.Image) -> Image.Image:
     if image.mode == "P" and "transparency" in image.info:
         image = image.convert("RGBA")
     if image.mode not in ("RGBA", "LA"):
@@ -44,49 +44,60 @@ def _flatten_alpha(image: Image.Image) -> Image.Image:
     return Image.alpha_composite(canvas, rgba).convert("RGB")
 
 
-def _otsu_threshold(array: np.ndarray) -> int:
+def otsu_threshold(array: np.ndarray) -> int:
     histogram = np.bincount(array.ravel(), minlength=256).astype(np.float64)
-    total = array.size
-    total_sum = np.dot(np.arange(256, dtype=np.float64), histogram)
-    background_weight = 0.0
-    background_sum = 0.0
-    best_threshold = 0
-    best_variance = 0.0
+    total = histogram.sum()
+    if total == 0:
+        return 0
 
-    for threshold in range(256):
-        background_weight += histogram[threshold]
-        if background_weight == 0:
-            continue
-
-        foreground_weight = total - background_weight
-        if foreground_weight == 0:
-            break
-
-        background_sum += threshold * histogram[threshold]
-        background_mean = background_sum / background_weight
-        foreground_mean = (total_sum - background_sum) / foreground_weight
-        variance = (
-            background_weight
-            * foreground_weight
-            * (background_mean - foreground_mean) ** 2
-        )
-        if variance > best_variance:
-            best_variance = variance
-            best_threshold = threshold
-
-    return best_threshold
-
-
-def preprocess_image(image: Image.Image) -> np.ndarray:
-    grayscale = ImageOps.autocontrast(
-        _flatten_alpha(image).convert("L"),
-        cutoff=1,
+    probabilities = histogram / total
+    omega = np.cumsum(probabilities)
+    mu = np.cumsum(probabilities * np.arange(256, dtype=np.float64))
+    mu_total = mu[-1]
+    denominator = omega * (1.0 - omega)
+    numerator = (mu_total * omega - mu) ** 2
+    variance = np.divide(
+        numerator,
+        denominator,
+        out=np.zeros_like(numerator),
+        where=denominator > 0,
     )
+    return int(np.argmax(variance))
+
+
+def preprocess_image(
+    image: Image.Image,
+    *,
+    flatten: bool = True,
+    autocontrast: bool = True,
+    threshold_mode: str = "otsu",
+    fixed_threshold: int = 127,
+    polarity: str = "auto",
+    center: bool = True,
+) -> np.ndarray:
+    working = flatten_alpha(image) if flatten else image.convert("L")
+    grayscale = working.convert("L")
+    if autocontrast:
+        grayscale = ImageOps.autocontrast(grayscale, cutoff=1)
     array = np.asarray(grayscale, dtype=np.uint8)
 
-    threshold = _otsu_threshold(array)
-    border = np.concatenate((array[0, :], array[-1, :], array[:, 0], array[:, -1]))
-    background_is_light = np.median(border) > threshold
+    if threshold_mode == "otsu":
+        threshold = otsu_threshold(array)
+    elif threshold_mode == "fixed":
+        threshold = fixed_threshold
+    else:
+        raise ValueError(f"Unknown threshold mode: {threshold_mode}")
+
+    if polarity == "auto":
+        border = np.concatenate((array[0, :], array[-1, :], array[:, 0], array[:, -1]))
+        background_is_light = np.median(border) > threshold
+    elif polarity == "light":
+        background_is_light = True
+    elif polarity == "dark":
+        background_is_light = False
+    else:
+        raise ValueError(f"Unknown polarity mode: {polarity}")
+
     ink = array <= threshold if background_is_light else array > threshold
 
     coordinates = np.argwhere(ink)
@@ -102,8 +113,9 @@ def preprocess_image(image: Image.Image) -> np.ndarray:
     digit.thumbnail((20, 20), Image.Resampling.LANCZOS)
 
     canvas = Image.new("L", (IMAGE_SIZE, IMAGE_SIZE), 0)
-    canvas.paste(
-        digit,
-        ((IMAGE_SIZE - digit.width) // 2, (IMAGE_SIZE - digit.height) // 2),
-    )
+    if center:
+        position = ((IMAGE_SIZE - digit.width) // 2, (IMAGE_SIZE - digit.height) // 2)
+    else:
+        position = (0, 0)
+    canvas.paste(digit, position)
     return np.asarray(canvas, dtype=np.float32)[None, :, :, None] / 255.0

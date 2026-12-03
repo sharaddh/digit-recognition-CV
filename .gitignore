@@ -5,4 +5,7 @@ __pycache__/
 venv/
 artifacts/*
 !artifacts/digit_cnn.keras
+/paper/
+/paper_submission.zip
+/CV_PBL_Synopsis_Rohit_Sharad.pdf
 .DS_Store
