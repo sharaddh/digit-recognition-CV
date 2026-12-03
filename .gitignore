@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+artifacts/*
+!artifacts/digit_cnn.keras
+.DS_Store
